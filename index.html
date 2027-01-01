@@ -1,76 +1,303 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <link rel="stylesheet" href="template.css" />
-  </head>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bilingual multi-step registration form with client-side validation, accessibility support, and local CSV/JSON export." />
+  <title>Multi-Step Registration</title>
+  <link rel="stylesheet" href="./css/form.css" />
+</head>
+<body>
+  <div class="page-bg">
+    <main class="page-container">
+      <section class="form-card" aria-labelledby="app-title">
+        <header class="card-header">
+          <div class="header-text">
+            <span class="demo-badge" data-i18n="demoBadge">نموذج عرض تفاعلي</span>
+            <h1 id="app-title" data-i18n="appTitle">بوابة التسجيل متعدد الخطوات</h1>
+            <p class="subtitle" data-i18n="appSubtitle">تسجيل ثنائي اللغة مع تحقق فوري، حفظ محلي، وتصدير للمتقدمين.</p>
+          </div>
 
-  <body>
-    <div id="accountLogin"></div>
-    <div>
-      <form>
-        <label for="username">Username</label>
-        <input
-          type="text"
-          id="username"
-          placeholder="Enter username"
-          required
-        />
+          <div class="lang-switch" role="group" aria-label="Language switch">
+            <button type="button" id="lang-ar-btn" class="lang-btn" data-lang="ar" aria-pressed="true">العربية</button>
+            <button type="button" id="lang-en-btn" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+          </div>
+        </header>
 
-        <label for="password">Password</label>
-        <input
-          type="password"
-          id="password"
-          placeholder="Enter password"
-          required
-        />
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
 
-        <label for="fullname">Full Name</label>
-        <input
-          type="text"
-          id="fullname"
-          placeholder="Enter full name"
-          required
-        />
+        <nav class="stepper-wrap" aria-label="Registration steps">
+          <p id="step-progress-text" class="step-progress"></p>
+          <ol class="stepper">
+            <li class="step-item is-active" data-step-indicator="1" aria-current="step">
+              <span class="step-num" aria-hidden="true">1</span>
+              <span class="step-label" data-i18n="step2Title">التواصل وكلمة المرور</span>
+            </li>
+            <li class="step-item" data-step-indicator="2">
+              <span class="step-num" aria-hidden="true">2</span>
+              <span class="step-label" data-i18n="step1Title">البيانات الشخصية</span>
+            </li>
+            <li class="step-item" data-step-indicator="3">
+              <span class="step-num" aria-hidden="true">3</span>
+              <span class="step-label" data-i18n="step4Title">المراجعة والإرسال</span>
+            </li>
+          </ol>
+        </nav>
 
-        <label for="age">Age</label>
-        <input type="number" id="age" placeholder="Enter your age" required />
+        <div id="step-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-        <label for="address">Address</label>
-        <input type="text" id="address" placeholder="Enter your address" />
+        <form id="registration-form" novalidate>
+          <div id="step-error-banner" class="step-error-banner" role="alert" hidden></div>
 
-        <label for="phone">Phone Number</label>
-        <input
-          type="tel"
-          id="phone"
-          placeholder="Enter your phone number"
-          required
-        />
+          <!-- Step 1: Account -->
+          <section id="step-1" class="form-step" aria-labelledby="step-1-heading">
+            <h2 id="step-1-heading" class="step-heading" tabindex="-1" data-i18n="step2Title">التواصل وكلمة المرور</h2>
 
-        <label for="email">Email</label>
-        <input
-          type="email"
-          id="email"
-          placeholder="Enter your email"
-          required
-        />
+            <div class="field-group">
+              <label for="full-name" class="field-label" data-i18n="fullNameLabel">الاسم الكامل</label>
+              <input
+                id="full-name"
+                name="fullName"
+                type="text"
+                class="field-input"
+                maxlength="80"
+                autocomplete="name"
+                data-i18n-placeholder="fullNamePlaceholder"
+                aria-invalid="false"
+                aria-describedby="full-name-error"
+                required
+              />
+              <span id="full-name-error" class="field-error"></span>
+            </div>
 
-        <label for="country">Country</label>
-        <select id="country" required>
-          <option value="" disabled selected>Select your country</option>
-          <option value="palestine">Palestine</option>
-          <option value="jordan">Jordan</option>
-          <option value="egypt">Egypt</option>
-          <option value="saudi-arabia">Saudi Arabia</option>
-        </select>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="email" class="field-label" data-i18n="emailLabel">البريد الإلكتروني</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  class="field-input"
+                  dir="ltr"
+                  maxlength="120"
+                  autocomplete="email"
+                  data-i18n-placeholder="emailPlaceholder"
+                  aria-invalid="false"
+                  aria-describedby="email-error"
+                  required
+                />
+                <span id="email-error" class="field-error"></span>
+              </div>
 
-        <label for="notes">Notes</label>
-        <textarea id="notes" placeholder="Enter additional comments"></textarea>
+              <div class="field-group">
+                <label for="phone" class="field-label" data-i18n="phoneLabel">رقم الجوال الفلسطيني</label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  class="field-input"
+                  dir="ltr"
+                  maxlength="20"
+                  autocomplete="tel"
+                  data-i18n-placeholder="phonePlaceholder"
+                  aria-invalid="false"
+                  aria-describedby="phone-error"
+                  required
+                />
+                <span id="phone-error" class="field-error"></span>
+              </div>
+            </div>
 
-        <input type="submit" value="Register" />
-      </form>
-    </div>
-  </body>
+            <div class="field-group">
+              <label for="password" class="field-label" data-i18n="passwordLabel">كلمة المرور</label>
+              <div class="password-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  class="field-input"
+                  autocomplete="new-password"
+                  data-i18n-placeholder="passwordPlaceholder"
+                  aria-invalid="false"
+                  aria-describedby="password-strength-wrap password-error"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggle-password-btn"
+                  class="toggle-vis-btn"
+                  aria-pressed="false"
+                  data-i18n="showPassword"
+                >إظهار</button>
+              </div>
+
+              <div id="password-strength-wrap" class="strength-wrap">
+                <div class="strength-header">
+                  <span data-i18n="passwordStrengthLabel">قوة كلمة المرور:</span>
+                  <strong id="strength-label" data-i18n="strength_empty">—</strong>
+                </div>
+                <div id="strength-meter" class="strength-meter" data-level="empty" aria-hidden="true">
+                  <span class="strength-seg"></span>
+                  <span class="strength-seg"></span>
+                  <span class="strength-seg"></span>
+                  <span class="strength-seg"></span>
+                </div>
+              </div>
+              <span id="password-error" class="field-error"></span>
+            </div>
+
+            <div class="field-group">
+              <label for="confirm-password" class="field-label" data-i18n="confirmPasswordLabel">تأكيد كلمة المرور</label>
+              <div class="password-wrap">
+                <input
+                  id="confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  class="field-input"
+                  autocomplete="new-password"
+                  data-i18n-placeholder="confirmPasswordPlaceholder"
+                  aria-invalid="false"
+                  aria-describedby="confirm-password-error"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggle-confirm-btn"
+                  class="toggle-vis-btn"
+                  aria-pressed="false"
+                  data-i18n="showPassword"
+                >إظهار</button>
+              </div>
+              <span id="confirm-password-error" class="field-error"></span>
+            </div>
+          </section>
+
+          <!-- Step 2: Profile -->
+          <section id="step-2" class="form-step" aria-labelledby="step-2-heading" hidden>
+            <h2 id="step-2-heading" class="step-heading" tabindex="-1" data-i18n="step1Title">البيانات الشخصية</h2>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="dob" class="field-label" data-i18n="dobLabel">تاريخ الميلاد</label>
+                <input
+                  id="dob"
+                  name="dob"
+                  type="date"
+                  class="field-input"
+                  autocomplete="bday"
+                  aria-invalid="false"
+                  aria-describedby="dob-hint dob-error"
+                  required
+                />
+                <span id="dob-hint" class="field-hint" data-i18n="dobHint">الحد الأدنى للعمر 13 عاماً.</span>
+                <span id="dob-error" class="field-error"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="city" class="field-label" data-i18n="cityLabel">المدينة</label>
+                <select
+                  id="city"
+                  name="city"
+                  class="field-input"
+                  aria-invalid="false"
+                  aria-describedby="city-error"
+                  required
+                >
+                  <option value="" data-i18n="cityPlaceholder">اختر المدينة</option>
+                </select>
+                <span id="city-error" class="field-error"></span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="notes" class="field-label" data-i18n="notesLabel">ملاحظات إضافية (اختياري)</label>
+              <textarea
+                id="notes"
+                name="notes"
+                class="field-input field-textarea"
+                rows="3"
+                maxlength="300"
+                data-i18n-placeholder="notesPlaceholder"
+                aria-invalid="false"
+                aria-describedby="notes-counter notes-error"
+              ></textarea>
+              <div class="notes-meta">
+                <span id="notes-counter" class="field-hint">0 / 300</span>
+              </div>
+              <span id="notes-error" class="field-error"></span>
+            </div>
+
+            <div class="field-group">
+              <div class="checkbox-wrap">
+                <input
+                  id="terms"
+                  name="termsAccepted"
+                  type="checkbox"
+                  class="checkbox-input"
+                  aria-invalid="false"
+                  aria-describedby="terms-error"
+                  required
+                />
+                <label for="terms" class="checkbox-label" data-i18n="termsLabel">
+                  أوافق على الشروط والأحكام (نموذج تجريبي: تُحفظ البيانات في المتصفح فقط ولا تُرسل لأي خادم).
+                </label>
+              </div>
+              <span id="terms-error" class="field-error"></span>
+            </div>
+          </section>
+
+          <!-- Step 3: Review -->
+          <section id="step-3" class="form-step" aria-labelledby="step-3-heading" hidden>
+            <h2 id="step-3-heading" class="step-heading" tabindex="-1" data-i18n="reviewTitle">راجع بياناتك قبل الإرسال</h2>
+            <p class="security-note" data-i18n="reviewSecurityNote">
+              تنبيه أمان: يتم التحقق من كلمة المرور محلياً فقط ولا تُخزن ولا تُصدّر نهائياً.
+            </p>
+            <dl id="review-summary" class="review-summary"></dl>
+          </section>
+
+          <div class="form-actions">
+            <button type="button" id="prev-btn" class="btn btn-secondary" data-i18n="prevBtn" hidden>السابق</button>
+            <button type="button" id="next-btn" class="btn btn-primary" data-i18n="nextBtn">التالي</button>
+            <button type="submit" id="submit-btn" class="btn btn-success" data-i18n="submitBtn" hidden>إرسال التسجيل</button>
+            <button type="button" id="reset-btn" class="btn btn-ghost" data-i18n="resetBtn">إفراغ النموذج</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Saved Submissions Table (Hidden until submissions exist) -->
+      <section id="submissions-section" class="submissions-card" aria-labelledby="submissions-title" hidden>
+        <div class="submissions-header">
+          <div>
+            <h2 id="submissions-title" data-i18n="submissionsTitle">الطلبات المحفوظة محلياً</h2>
+            <p id="submissions-count" class="subtitle"></p>
+          </div>
+          <div class="submissions-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-secondary" data-i18n="exportCsvBtn">تصدير CSV</button>
+            <button type="button" id="export-json-btn" class="btn btn-secondary" data-i18n="exportJsonBtn">تصدير JSON</button>
+            <button type="button" id="clear-submissions-btn" class="btn btn-danger" data-i18n="clearAllBtn">مسح السجل</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="submissions-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colName">الاسم</th>
+                <th scope="col" data-i18n="colEmail">البريد</th>
+                <th scope="col" data-i18n="colPhone">الجوال</th>
+                <th scope="col" data-i18n="colCity">المدينة</th>
+                <th scope="col" data-i18n="colDob">الميلاد</th>
+                <th scope="col" data-i18n="colDate">وقت التسجيل</th>
+                <th scope="col" data-i18n="colActions">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="submissions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
 </html>
