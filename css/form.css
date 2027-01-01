@@ -57,10 +57,9 @@ body {
   min-height: 100vh;
   padding: 20px 14px 40px;
   background-image:
-    linear-gradient(180deg, var(--bg-scrim-top), var(--bg-scrim-bottom)),
-    url("../template_images/background.jpg");
-  background-size: cover;
-  background-position: center;
+    radial-gradient(1200px 600px at 15% -10%, rgba(37, 99, 235, 0.28), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(14, 165, 233, 0.22), transparent 55%),
+    linear-gradient(180deg, var(--bg-scrim-top), var(--bg-scrim-bottom));
   background-attachment: fixed;
 }
 
