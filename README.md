@@ -1,84 +1,98 @@
-# Registration Form Template
+[العربية](./README.ar.md)
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![Live Demo](https://img.shields.io/badge/Live%20Demo-2F855A?style=flat-square&logo=githubpages&logoColor=white)
+# Bilingual Multi-Step Registration Form (`Form`)
 
-🌐 [العربية](README.ar.md)
+![HTML5](https://img.shields.io/badge/HTML5-Accessible%20Forms-E34F26?logo=html5&logoColor=fff)
+![CSS3](https://img.shields.io/badge/CSS3-RTL%2FLTR%20%26%20Reduced%20Motion-1572B6?logo=css3&logoColor=fff)
+![Vanilla JS](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=000)
+![Bilingual](https://img.shields.io/badge/i18n-Arabic%20%26%20English-1D4ED8)
 
-A single-page registration form template: a translucent card over a background photo, with a full set of styled inputs.
+**Live Demo:** [https://mohamedalnatsh.github.io/Form/](https://mohamedalnatsh.github.io/Form/)
 
-**[Open the live demo](https://mohamedalnatsh.github.io/Form/)**
+What began as a 2 KB static login mockup with no JavaScript has been rebuilt into a working **three-step registration portal** in Arabic and English. Built with plain HTML5, CSS3, and vanilla JavaScript ES Modules, it demonstrates structured multi-step state, language-independent client-side validation, accessibility practices, draft recovery, and safe local data export without a backend.
 
 ---
 
-## Overview
+## The Three Steps
 
-A starting point for a sign-up or profile form. The markup covers the fields most forms need (username, full name, age, email, password, phone, address, country, notes), and the stylesheet gives them a glassy card over a background image with a profile avatar on top.
+1. **Step 1 — Account:** Collects Full Name, Email, Palestinian Mobile Number, Password (with show/hide toggle and a 4-segment strength meter), and Password Confirmation.
+2. **Step 2 — Profile:** Collects Date of Birth, City selection, optional Notes (up to 300 characters with a live counter), and Terms acceptance.
+3. **Step 3 — Review:** Displays a read-only summary built strictly with `textContent` (masking the password and offering quick Edit buttons back to Steps 1 or 2) prior to submission.
 
-## Features
+Below the main card, a saved-submissions section remains hidden until at least one entry exists, then renders a responsive table with row deletion, **Export CSV**, **Export JSON**, and **Clear History** controls.
 
-- **Complete field set**, username, full name, age, email, password, phone, address, country, notes.
-- **Glass card layout**, a translucent panel over a background photo, with a circular profile image.
-- **Two files**, `index.html` for the structure, `template.css` for everything visual, so a re-theme is one file.
-- **Easy to extend**, add validation or a backend by wiring the form's submit handler.
+---
 
-## Tech Stack
+## Bilingual Behaviour (`AR / EN`)
 
-| Area | Stack |
-| :--- | :--- |
-| Markup | HTML5 |
-| Styling | CSS3 |
-| Hosting | GitHub Pages |
+- Two header buttons (`العربية` / `English`, each exposing `aria-pressed`) switch the interface language at any point—even mid-step—and persist the preference in `localStorage`.
+- `js/i18n.js` manages the Arabic and English string tables, a `t()` helper with placeholder substitution, and `applyI18n()`, which walks `data-i18n` attributes and flips `<html lang>` and `<html dir>` between `rtl` and `ltr`.
+- Active validation errors, the password strength label, the review summary, and the submissions table re-translate immediately on language switch.
 
-## Screenshots
+---
 
-![Form preview](template_images/template_screen_shout.png)
+## Client-Side Validation
 
-## Getting Started
+`js/validation.js` stays completely language-free: every validator returns `{ ok, code }`, and the UI layer translates those error codes through `js/i18n.js` instead of hardcoding error sentences inside validation rules:
 
-No build step and no dependencies. Clone the repository:
+- **Full Name:** Arabic or Latin letters, at least 3 letters (up to 80 characters).
+- **Email:** Valid standard email format.
+- **Palestinian Mobile:** `05X XXX XXXX` format, with `+970` / `00970` prefixes accepted.
+- **Password & Confirmation:** Minimum 8 characters containing at least one letter and one number, paired with a 4-level strength score (`weak`, `fair`, `good`, `strong`) and exact confirmation match.
+- **Date of Birth:** Valid calendar date, not in the future, enforcing a **13+** minimum age rule.
+- **City, Notes & Terms:** Valid city from the supported list, optional notes capped at 300 characters, and explicit checkbox acceptance of the demo terms.
+
+---
+
+## Local Storage & Export (`js/storage.js`)
+
+- **Submissions (`form_v1`):** Saved locally in `localStorage` with a generated ID and ISO timestamp, guarded against `QuotaExceededError`.
+- **Password Protection:** Passwords and confirmation inputs are validated locally only—**they are never written to `localStorage` (neither in submissions nor in drafts) and are never included in CSV or JSON exports.**
+- **Draft Autosave (`form_draft_v1`):** Non-password fields save automatically as you type and restore on page reload.
+- **CSV & JSON Export:** Triggers client-side `Blob` downloads; CSV exports prepend a **UTF-8 BOM** (`\uFEFF`) so Arabic text opens cleanly in Microsoft Excel.
+
+---
+
+## Accessibility
+
+- Every form field is paired with an explicit `<label>`.
+- Invalid fields set `aria-invalid="true"` and link via `aria-describedby` to per-field error spans and hints.
+- An `aria-live="polite"` region announces step changes to screen readers.
+- Moving forward with invalid fields focuses the first invalid input; valid step transitions move focus to the next step heading (`tabindex="-1"`).
+- Keyboard-only operable with `:focus-visible` outlines and `@media (prefers-reduced-motion: reduce)` support.
+
+---
+
+## Running It Locally
+
+Because `js/app.js` loads as a native ES Module (`<script type="module">`), serve the directory over HTTP rather than opening `index.html` via `file://`:
 
 ```bash
-git clone https://github.com/mohamedalnatsh/Form.git
-cd Form
+python3 -m http.server 8000
 ```
 
-Open `index.html` directly in a browser, or serve the folder locally:
+Then open [http://localhost:8000/](http://localhost:8000/) in your browser.
 
-```bash
-python -m http.server 8000
-```
+---
 
-Then visit <http://localhost:8000>.
-
-## Customization
-
-- **Image paths** in `template.css` are relative to the project root (`template_images/...`); if you move the files, update them.
-- **Fields**: add or remove inputs in `index.html`; the styling applies to `input`, `select` and `textarea` through `template.css`.
-- **Colours**: the submit button is `input[type="submit"]`, the panel is the form container.
-- **Background and avatar**: replace `template_images/background.jpg` and `template_images/profile.jpg`.
-- **Arabic**: add `dir="rtl"` and `lang="ar"` to the `<html>` element and the layout flips.
-- **Validation and sending**: the form has no submit handler yet; wire it to your own endpoint.
-
-## Project Structure
+## File Map
 
 ```text
-Form/
-├── index.html          # the registration form
-├── template.css        # card, background and input styles
-└── template_images/
-    ├── background.jpg
-    ├── profile.jpg
-    └── template_screen_shout.png
+.
+├── index.html              # Three-step registration form, AR/EN switcher, and submissions table
+├── css/
+│   └── form.css            # Responsive card layout, stepper, 4-segment strength meter, and table styles
+├── js/
+│   ├── i18n.js             # Arabic/English dictionaries, getLang/setLang, t(), and applyI18n()
+│   ├── validation.js       # Language-free validators returning error codes and password strength scores
+│   ├── storage.js          # localStorage (form_v1 / form_draft_v1), quota guard, and UTF-8 BOM CSV/JSON export
+│   └── app.js              # Step controller, focus management, draft restore, review rendering, and exports
+├── favicon.svg             # Approved favicon / app icon files at the repository root
+├── icon-*.png / apple-touch-icon.png
+├── README.md               # Project documentation (English)
+├── README.ar.md            # Project documentation (Arabic)
+├── template.css            # Leftover from the original static mock (no longer referenced)
+└── template_images/        # Leftover from the original static mock (no longer referenced)
 ```
 
-## Author
-
-**Mohamed Abdalnabi (AL-Natsha)**, front-end and software developer.
-
-- GitHub: [@mohamedalnatsh](https://github.com/mohamedalnatsh)
-- Portfolio: [mohamedalnatsh.github.io/portfolio](https://mohamedalnatsh.github.io/portfolio/)
-- Email: [mohamed.alnatsh@gmail.com](mailto:mohamed.alnatsh@gmail.com)
-
-## License
-
-No license file is included in this repository. Ask the author before reusing the code.
+> **Note on legacy files:** `template.css` and `template_images/` remain in the repository strictly as unreferenced leftovers from the original static login mockup and are not loaded by `index.html` or `css/form.css`.
